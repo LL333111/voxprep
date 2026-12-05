@@ -85,8 +85,11 @@ def _open(source: Source) -> tuple[av.container.InputContainer, str | None, int 
         return av.open(source), None, None
     path = os.fspath(source)
     if not os.path.exists(path):
-        raise FileNotFoundError(path)
-    return av.open(path), path, os.path.getsize(path)
+        raise FileNotFoundError(f"no such file: {path}")
+    try:
+        return av.open(path), path, os.path.getsize(path)
+    except av.error.InvalidDataError as e:
+        raise ValueError(f"can't read {path} as audio or video ({e.strerror})") from e
 
 
 def probe(source: Source) -> SourceInfo:

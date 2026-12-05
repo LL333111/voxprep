@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.1
+
+- MCP: when a tool fails, the model now gets the reason ("no such file", "this doesn't sound
+  like English, add --language zh", "unknown format") instead of a bare "Error executing tool".
+- `voxprep transcribe FILE -f md` wrote Markdown into `FILE.srt`. The default output now
+  follows the format: `NAME.srt` for subtitles, `NAME.transcript.md` and the like for the rest.
+- A missing file is reported at once ("no such file: ..."), before any model is downloaded,
+  and a file that isn't audio or video says so.
+- The skill tells assistants to look for the MCP tools before trying the command line.
+- New demo and `examples/ask.py`: ask Claude about a recording and get the time each part of
+  the answer was said.
+
 ## 0.1.0
 
 First release.

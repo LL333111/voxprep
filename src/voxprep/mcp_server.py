@@ -7,11 +7,13 @@ the server's working directory, so clients should pass absolute paths.
 
 from __future__ import annotations
 
+import functools
 from pathlib import Path
 from typing import Any
 
 import anyio
 from mcp.server.mcpserver import Context, MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 
 from . import __version__
 
@@ -28,6 +30,28 @@ there."""
 server = MCPServer(name="voxprep", version=__version__, instructions=INSTRUCTIONS)
 
 
+def tool(fn):
+    """Register ``fn`` as a tool whose errors reach the model with their message.
+
+    The server hides the text of any exception but ``ToolError`` ("Error executing tool
+    transcribe" and nothing else). Ours say what to do next: pass an absolute path, add
+    ``language="zh"``, set a key. So every failure is passed on in full.
+    """
+
+    @functools.wraps(fn)
+    async def run(*args, **kwargs):
+        try:
+            return await fn(*args, **kwargs)
+        except ToolError:
+            raise
+        except (FileNotFoundError, ValueError, ImportError) as e:
+            raise ToolError(str(e)) from e
+        except Exception as e:
+            raise ToolError(f"{type(e).__name__}: {e}") from e
+
+    return server.tool()(run)
+
+
 def _path(file: str) -> Path:
     p = Path(file).expanduser()
     if not p.exists():
@@ -35,7 +59,7 @@ def _path(file: str) -> Path:
     return p
 
 
-@server.tool()
+@tool
 async def inspect_media(file: str) -> dict[str, Any]:
     """Length, format, how much of it is speech, and which speech models can take the file
     as it is. Cheap and offline; use it first on long recordings."""
@@ -45,7 +69,7 @@ async def inspect_media(file: str) -> dict[str, Any]:
     return report.to_dict()
 
 
-@server.tool()
+@tool
 async def transcribe(
     file: str,
     ctx: Context,
@@ -123,7 +147,7 @@ async def transcribe(
     return info
 
 
-@server.tool()
+@tool
 async def prepare_media(
     file: str,
     target: str = "openai",
@@ -153,7 +177,7 @@ async def prepare_media(
     return await anyio.to_thread.run_sync(work)
 
 
-@server.tool()
+@tool
 async def stitch_results(folder: str, output: str, format: str | None = None) -> dict[str, Any]:
     """Merge per-chunk results (chunk_000.txt/.json/.srt/.vtt) in a prepare_media folder back
     onto the original timeline and save them, e.g. as .srt or .md."""
@@ -173,7 +197,7 @@ async def stitch_results(folder: str, output: str, format: str | None = None) ->
     return await anyio.to_thread.run_sync(work)
 
 
-@server.tool()
+@tool
 async def ref_clip(
     file: str, target: str = "generic", output: str | None = None, via: str | None = None
 ) -> dict[str, Any]:

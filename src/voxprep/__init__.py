@@ -19,7 +19,7 @@ from .reference import Candidate, extract_reference
 from .stitch import stitch, transcribe
 from .transcript import Segment, Transcript
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = [
     "Audio",

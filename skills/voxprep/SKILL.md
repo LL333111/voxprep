@@ -10,7 +10,9 @@ voxprep, then read that.
 
 If you have voxprep's MCP tools (`transcribe`, `inspect_media`, `prepare_media`,
 `stitch_results`, `ref_clip`), use them: they take the same options as the commands below and
-return the transcript text directly. The first call can take a minute or two while voxprep
+return the transcript text directly. Look for them before trying the command line; their full
+names may carry a prefix (in Claude Code, `mcp__plugin_voxprep_voxprep__transcribe`) and they
+may need loading with a tool search first. The first call can take a minute or two while voxprep
 installs. Otherwise use the `voxprep` command; if it isn't installed: `pip install voxprep`.
 
 ## Getting a transcript

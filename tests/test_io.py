@@ -88,3 +88,16 @@ def test_cover_art_is_not_video(tmp_path, speech):
     with av.open(str(path)) as c:
         assert any(s.type == "video" for s in c.streams)
     assert io.probe(path).has_video is False
+
+
+def test_unreadable_files_say_what_is_wrong(tmp_path):
+    import pytest
+
+    from voxprep import io
+
+    with pytest.raises(FileNotFoundError, match="no such file: .*nope.mp4"):
+        io.load(tmp_path / "nope.mp4")
+    fake = tmp_path / "fake.mp3"
+    fake.write_text("not audio")
+    with pytest.raises(ValueError, match="can't read .*fake.mp3 as audio or video"):
+        io.load(fake)

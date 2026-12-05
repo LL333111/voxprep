@@ -53,6 +53,21 @@ async def test_mcp_missing_file_is_a_tool_error(tmp_path):
     async with Client(server) as client:
         result = await client.call_tool("transcribe", {"file": str(tmp_path / "nope.mp3")})
     assert result.is_error
+    # the model is told what went wrong, not just that something did
+    assert "no such file" in result.content[0].text and "absolute path" in result.content[0].text
+
+
+@pytest.mark.anyio
+async def test_mcp_passes_on_a_backend_s_advice(tmp_path, monkeypatch, speech):
+    src = speech.save(tmp_path / "talk.flac")
+
+    def refuse(name, **kw):
+        raise ValueError("this doesn't sound like English; run again with --language zh")
+
+    monkeypatch.setattr("voxprep.backends.get_backend", refuse)
+    async with Client(server) as client:
+        result = await client.call_tool("transcribe", {"file": str(src)})
+    assert result.is_error and "--language zh" in result.content[0].text
 
 
 @pytest.mark.anyio
@@ -82,6 +97,7 @@ async def test_mcp_bad_format_fails_before_transcribing(tmp_path, monkeypatch, s
         bad_format = await client.call_tool("transcribe", {"file": str(src), "format": "docx"})
         bad_via = await client.call_tool("transcribe", {"file": str(src), "via": "whisper"})
     assert bad_format.is_error and bad_via.is_error
+    assert "unknown format 'docx'" in bad_format.content[0].text
 
 
 @pytest.mark.anyio

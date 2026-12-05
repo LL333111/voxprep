@@ -500,15 +500,25 @@ def test_cli_reports_speech_the_model_skipped(tmp_path, monkeypatch, split_resul
     assert info["possible_gaps"] and "↻" in captured.err and "⚠" in captured.err
 
 
-def test_missing_key_names_the_right_variable(monkeypatch, capsys):
+def test_missing_key_names_the_right_variable(tmp_path, monkeypatch, speech, capsys):
     pytest.importorskip("openai")
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     with pytest.raises(ValueError, match="GROQ_API_KEY"):
         GroqBackend()
-    assert cli.main(["subtitle", "x.wav", "--via", "groq"]) != 0
+    src = speech.save(tmp_path / "x.wav")
+    assert cli.main(["subtitle", str(src), "--via", "groq"]) != 0
     err = capsys.readouterr().err
     assert "GROQ_API_KEY" in err and "transcribing" not in err
+
+
+def test_missing_file_is_reported_before_anything_else(tmp_path, monkeypatch, capsys):
+    def never(name, **kw):
+        raise AssertionError("a backend was created (the local one downloads a model)")
+
+    monkeypatch.setattr("voxprep.backends.get_backend", never)
+    assert cli.main(["subtitle", str(tmp_path / "nope.mp4")]) == 2
+    assert "no such file" in capsys.readouterr().err
 
 
 def test_stitch_drops_text_invented_over_silence(speech):

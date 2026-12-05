@@ -141,6 +141,8 @@ def cmd_subtitle(args: argparse.Namespace) -> int:
 
     from .backends import get_backend, hint_for
 
+    if not Path(args.file).is_file():  # before a first run downloads a model for nothing
+        raise FileNotFoundError(f"no such file: {args.file}")
     backend = get_backend(args.via, **options)  # a missing SDK or key fails here, before output
     _say(f"voxprep: transcribing {args.file} via {backend.name} …")
     remote = getattr(backend, "remote", None)

@@ -1,6 +1,6 @@
 [project]
 name = "voxprep"
-version = "0.1.0"
+version = "0.1.1"
 description = "Let AI hear any audio or video: subtitles and timestamped transcripts on the original timeline, with a local model built in. No API key, no PyTorch, no system FFmpeg."
 readme = "README.md"
 license = "MIT"
