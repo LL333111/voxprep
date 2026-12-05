@@ -1,0 +1,15 @@
+name: Model or feature request
+description: A speech model voxprep should support, or something it should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like
+    validations:
+      required: true
+  - type: textarea
+    id: limits
+    attributes:
+      label: For a model, its limits
+      description: File size and duration limits, accepted formats, and a link to the page that states them.

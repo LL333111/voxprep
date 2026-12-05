@@ -1,0 +1,257 @@
+[
+  {
+    "name": "inspect_media",
+    "description": "Length, format, how much of it is speech, and which speech models can take the file\nas it is. Cheap and offline; use it first on long recordings.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "title": "inspect_mediaArguments"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "inspect_mediaDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "name": "transcribe",
+    "description": "Transcribe an audio or video file (any format FFmpeg reads) on the original timeline.\n\nformat: md (timestamped lines, best for reading; the default), srt or vtt (subtitles), txt,\njson, or claude (a Claude document block with citations); left out, it follows `output`'s\nextension. via: auto (default; Groq if GROQ_API_KEY is set, else OpenAI if OPENAI_API_KEY\nis set, else a local model on this computer), groq, openai, funasr or local. groq and\nopenai upload the recording to that service; local keeps it on this computer. language:\noptional hint such as en; the local model needs zh, yue, ja or ko for those languages (it\nassumes English otherwise). The result is saved next to the file (as NAME.transcript.md,\nor NAME.srt for subtitles) or to `output`, and returned in `text` when it is under\n`max_chars`.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "format": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Format"
+        },
+        "via": {
+          "default": "auto",
+          "title": "Via",
+          "type": "string"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Language"
+        },
+        "output": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output"
+        },
+        "max_chars": {
+          "default": 60000,
+          "title": "Max Chars",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "title": "transcribeArguments"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "transcribeDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "name": "prepare_media",
+    "description": "Re-encode a file and split it at pauses so it fits a model's limits, for sending to a\nmodel voxprep has no backend for. target: a preset (openai, groq, gemini, sensevoice,\nqwen3-asr-flash) or custom with max_mb / max_seconds / fmt (wav, flac, mp3, opus).\nSave the model's answer for chunk N as chunk_00N.txt (or .json/.srt/.vtt) in the output\nfolder, then call stitch_results.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "target": {
+          "default": "openai",
+          "title": "Target",
+          "type": "string"
+        },
+        "max_mb": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Mb"
+        },
+        "max_seconds": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Seconds"
+        },
+        "fmt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fmt"
+        },
+        "output_dir": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Dir"
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "title": "prepare_mediaArguments"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "prepare_mediaDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "name": "stitch_results",
+    "description": "Merge per-chunk results (chunk_000.txt/.json/.srt/.vtt) in a prepare_media folder back\nonto the original timeline and save them, e.g. as .srt or .md.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "folder": {
+          "title": "Folder",
+          "type": "string"
+        },
+        "output": {
+          "title": "Output",
+          "type": "string"
+        },
+        "format": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Format"
+        }
+      },
+      "required": [
+        "folder",
+        "output"
+      ],
+      "title": "stitch_resultsArguments"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "stitch_resultsDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "name": "ref_clip",
+    "description": "Pick the cleanest stretch of speech as a voice-cloning reference clip (WAV).\ntarget: f5, cosyvoice, qwen3-tts or generic. via (optional) also transcribes the clip.\nIt can't tell speakers apart; with several people, check the clip with the user.\nOnly clone a voice the user has the right to use.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "target": {
+          "default": "generic",
+          "title": "Target",
+          "type": "string"
+        },
+        "output": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output"
+        },
+        "via": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Via"
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "title": "ref_clipArguments"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "ref_clipDictOutput",
+      "type": "object"
+    }
+  }
+]

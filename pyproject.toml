@@ -1,0 +1,84 @@
+[project]
+name = "voxprep"
+version = "0.1.0"
+description = "Let AI hear any audio or video: subtitles and timestamped transcripts on the original timeline, with a local model built in. No API key, no PyTorch, no system FFmpeg."
+readme = "README.md"
+license = "MIT"
+authors = [
+    { name = "LL333111" }
+]
+requires-python = ">=3.11"
+keywords = ["transcription", "subtitles", "speech-to-text", "asr", "whisper", "parakeet", "mcp", "llm", "claude", "vad", "audio", "video"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+dependencies = [
+    "av>=14.0",
+    "numpy>=1.26",
+    "onnxruntime>=1.20",
+]
+
+[project.optional-dependencies]
+openai = ["openai>=1.50"]
+groq = ["openai>=1.50"]  # Groq is reached through its OpenAI-compatible endpoint
+funasr = ["funasr>=1.1", "torch>=2.1", "torchaudio>=2.1"]  # funasr does not declare torch itself
+mcp = ["mcp>=2.3", "openai>=1.50"]  # the server can call Groq / OpenAI too
+
+[project.scripts]
+voxprep = "voxprep.cli:main"
+
+[dependency-groups]
+dev = [
+    "mcp>=2.3",
+    "openai>=1.50",
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests",
+    "/benchmarks",
+    "/skills",
+    "/docs/agents.md",
+    "/README.md",
+    "/README_ZH.md",
+    "/CHANGELOG.md",
+    "/CONTRIBUTING.md",
+    "/LICENSE",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/voxprep"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"skills/voxprep/SKILL.md" = "voxprep/_skill/SKILL.md"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.format]
+exclude = ["*.md"]  # keep README examples compact
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["voxprep", "conftest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]

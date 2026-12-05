@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run --only-dev ruff check .
+      - run: uv run --only-dev ruff format --check .
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - run: uv run pytest -q
+      - name: CLI smoke test
+        run: |
+          uv run voxprep presets --json
+          uv run voxprep inspect tests/data/speech_en.wav --json
+
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run python benchmarks/bench_correctness.py --minutes 10
+
+  # The path a user with no API key takes: download the local models, transcribe for real.
+  local-models:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      VOXPREP_HOME: ${{ github.workspace }}/.voxprep-models
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/cache@v4
+        with:
+          path: .voxprep-models
+          key: voxprep-models-v1
+      - run: uv sync --locked
+      - name: Parakeet (English, the default)
+        run: |
+          uv run voxprep transcribe tests/data/speech_en.wav --via local -f txt -o en.txt --json
+          grep -qi "weekly meeting" en.txt
+      - name: SenseVoice (--language zh) downloads and runs
+        run: uv run voxprep transcribe tests/data/speech_en.wav --via local --language zh -f txt -o zh.txt --json

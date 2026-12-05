@@ -1,0 +1,12 @@
+{
+  "name": "voxprep",
+  "description": "voxprep: audio and video for Claude",
+  "owner": { "name": "LL333111" },
+  "plugins": [
+    {
+      "name": "voxprep",
+      "source": "./",
+      "description": "Timestamped transcripts and subtitles from any recording, via a skill and an MCP server. Works with no API key."
+    }
+  ]
+}

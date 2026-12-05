@@ -1,0 +1,28 @@
+{
+  "name": "voxprep",
+  "version": "0.1.0",
+  "description": "Lets Claude hear audio and video: timestamped transcripts and subtitles from any recording, with a free local speech model and no API key needed.",
+  "author": { "name": "LL333111" },
+  "homepage": "https://github.com/LL333111/voxprep",
+  "repository": "https://github.com/LL333111/voxprep",
+  "license": "MIT",
+  "keywords": ["audio", "video", "transcription", "subtitles", "whisper", "speech", "mcp"],
+  "network": {
+    "hosts": [
+      "pypi.org",
+      "files.pythonhosted.org",
+      "api.groq.com",
+      "api.openai.com",
+      "huggingface.co",
+      "*.hf.co",
+      "hf-mirror.com",
+      "www.modelscope.cn"
+    ]
+  },
+  "mcpServers": {
+    "voxprep": {
+      "command": "uv",
+      "args": ["run", "--script", "${CLAUDE_PLUGIN_ROOT}/.claude-plugin/launch_mcp.py"]
+    }
+  }
+}
