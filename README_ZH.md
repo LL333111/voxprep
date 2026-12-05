@@ -12,20 +12,24 @@
 
 ```bash
 pip install voxprep
-voxprep subtitle 讲座.mp4        # 输出 讲座.srt
+voxprep subtitle 讲座.mp4            # 输出 讲座.srt
+voxprep transcribe 讲座.mp4 -f md    # 输出 讲座.transcript.md，给 AI 读
 ```
 
 就这两行。语音模型在你自己的 CPU 上跑，录音不上传，也不用注册任何账号。
 （中文录音加 `--language zh`，见下面"选哪个语音模型"。）
 
-![voxprep 把 35 分钟的 NASA 播客切成两段交给 Groq，再把字幕拼回原时间轴](https://raw.githubusercontent.com/LL333111/voxprep/main/docs/demo.gif)
+![voxprep 转写 35 分钟的 NASA 播客，Claude 据此回答问题，并标出每句话在录音里的时间](https://raw.githubusercontent.com/LL333111/voxprep/main/docs/demo.gif)
+
+35 分钟的 NASA 播客先变成文字稿，Claude 根据它回答问题，答案里每一句都带着录音里的时间点。
+画面是真实运行的输出，脚本在 [examples/ask.py](examples/ask.py)。
 
 发布前在 70 多段真实录音上测出来的数字：
 
 - **有长停顿的录音，错误率减半**（9.8% → 4.3%）：Whisper 跳过的话会单独重发，
   它在静音上编出来的"Thank you."、"请不吝点赞订阅"会被去掉。
 - **字幕起点和真实时间只差 0.07 秒**（中位数），文件切成多少段都一样。
-- **3 小时的文件 3 分钟准备好**，内存约 1 GB；35 分钟的播客走 Groq 出字幕只要 42 秒。
+- **3 小时的文件 3 分钟准备好**，内存约 1 GB。
 
 ## 交给你的 AI 助手
 

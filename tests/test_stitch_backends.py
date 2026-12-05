@@ -238,6 +238,18 @@ def test_cli_subtitle_end_to_end(tmp_path, monkeypatch, speech, capsys):
     assert "part 0." in out.read_text("utf-8")
 
 
+def test_cli_default_output_follows_the_format(tmp_path, monkeypatch, speech, capsys):
+    src = speech.save(tmp_path / "talk.flac")
+    monkeypatch.setattr("voxprep.backends.get_backend", lambda name, **kw: FakeBackend())
+    assert cli.main(["transcribe", str(src), "-f", "md", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["output"] == str(tmp_path / "talk.transcript.md")
+    assert (tmp_path / "talk.transcript.md").read_text("utf-8").startswith("[00:00:00]")
+    assert cli.main(["subtitle", str(src), "--json"]) == 0
+    assert "-->" in (tmp_path / "talk.srt").read_text("utf-8")
+    assert cli.main(["transcribe", str(src), "-f", "claude"]) == 0
+    assert json.loads((tmp_path / "talk.claude.json").read_text("utf-8"))["type"] == "document"
+
+
 @pytest.mark.parametrize(
     "keys, funasr, expected",
     [

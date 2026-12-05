@@ -52,6 +52,7 @@ include = [
     "/tests",
     "/benchmarks",
     "/skills",
+    "/examples",
     "/docs/agents.md",
     "/README.md",
     "/README_ZH.md",

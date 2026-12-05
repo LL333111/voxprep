@@ -180,11 +180,25 @@ def cmd_subtitle(args: argparse.Namespace) -> int:
     return _emit(
         transcript,
         args,
-        default_name=Path(args.file).with_suffix(".srt"),
+        default_name=default_output(Path(args.file), args.format or "srt"),
         via=backend.name,
         hint=hint_for(backend, transcript),
         sent_to=remote,
     )
+
+
+def default_output(src: Path, fmt: str) -> Path:
+    """Where a transcript goes when no output is named: next to the recording.
+
+    Subtitles take the name players look for (``talk.srt``). Everything else is
+    ``talk.transcript.md`` and the like, so it can't land on the user's own ``talk.md`` notes
+    or a ``talk.json`` that belongs to something else.
+    """
+    if fmt in ("srt", "vtt"):
+        return src.with_suffix(f".{fmt}")
+    if fmt == "claude":
+        return src.with_suffix(".claude.json")
+    return src.with_name(f"{src.stem}.transcript.{fmt}")
 
 
 def _quiet() -> bool:
@@ -393,7 +407,9 @@ def build_parser() -> argparse.ArgumentParser:
         )
         p.add_argument("--model", help="model name for the backend")
         p.add_argument("--language", help="language hint, e.g. en, zh")
-        p.add_argument("-o", "--output", help="output file (default: <name>.srt)")
+        p.add_argument(
+            "-o", "--output", help="output file (default: <name>.srt, or <name>.transcript.md…)"
+        )
         p.add_argument("-f", "--format", choices=OUTPUT_FORMATS)
         p.add_argument("--strip-silence", action="store_true")
         p.add_argument("--no-refine", action="store_true", help="keep segments as returned")

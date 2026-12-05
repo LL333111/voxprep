@@ -68,7 +68,7 @@ async def transcribe(
     `max_chars`.
     """
     from .backends import NAMES, choose_backend, get_backend, hint_for
-    from .cli import transcript_info
+    from .cli import default_output, transcript_info
     from .stitch import transcribe as run
 
     src = _path(file)
@@ -80,7 +80,7 @@ async def transcribe(
         raise ValueError(f"unknown format {format!r}; choose {', '.join(FORMATS)}")
     name = choose_backend() if via == "auto" else via
     options: dict[str, Any] = {"language": language} if language else {}
-    out = Path(output).expanduser() if output else _default_output(src, format)
+    out = Path(output).expanduser() if output else default_output(src, format)
     done = 0
 
     def report(progress, total, message):
@@ -196,20 +196,6 @@ async def ref_clip(
 
 
 FORMATS = ("md", "srt", "vtt", "txt", "json", "claude")
-
-
-def _default_output(src: Path, format: str) -> Path:
-    """Where a transcript goes when no ``output`` is given: next to the recording.
-
-    Subtitles take the name players look for (``talk.srt``). Everything else is
-    ``talk.transcript.md`` and the like, so it can't land on the user's own ``talk.md`` notes
-    or a ``talk.json`` that belongs to something else.
-    """
-    if format in ("srt", "vtt"):
-        return src.with_suffix(f".{format}")
-    if format == "claude":
-        return src.with_suffix(".claude.json")
-    return src.with_name(f"{src.stem}.transcript.{format}")
 
 
 def _format_of(output: str | None) -> str:

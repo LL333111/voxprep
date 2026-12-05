@@ -14,21 +14,25 @@ answers that cite the exact second. No API key, no PyTorch, no FFmpeg install.
 
 ```bash
 pip install voxprep
-voxprep subtitle talk.mp4        # writes talk.srt
+voxprep subtitle talk.mp4            # writes talk.srt
+voxprep transcribe talk.mp4 -f md    # writes talk.transcript.md, for your AI to read
 ```
 
 That's it. The speech model runs on your CPU; nothing is uploaded and there is nothing to
 sign up for.
 
-![voxprep splitting a 35-minute NASA podcast into two chunks for Groq and stitching the subtitles back](https://raw.githubusercontent.com/LL333111/voxprep/main/docs/demo.gif)
+![voxprep transcribes a 35-minute NASA podcast, then Claude answers a question about it and shows when each part was said](https://raw.githubusercontent.com/LL333111/voxprep/main/docs/demo.gif)
+
+A 35-minute NASA podcast becomes a transcript; Claude answers from it, and every sentence of
+the answer comes with the moment it was said. Real output; the script is
+[examples/ask.py](examples/ask.py).
 
 Measured on more than 70 real recordings before release:
 
 - **Half the errors on recordings with long pauses** (9.8% → 4.3% word error rate): speech
   Whisper skips is sent again, and the "Thank you." it invents over silence is dropped.
 - **Subtitles start 0.07 s from the truth** (median), however many pieces the file was cut into.
-- **A 3-hour file is ready to send in 3 minutes** on about 1 GB of memory, and a 35-minute
-  podcast is subtitled through Groq in 42 seconds.
+- **A 3-hour file is ready to send in 3 minutes** on about 1 GB of memory.
 
 ## Give it to your AI assistant
 
