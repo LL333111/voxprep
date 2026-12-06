@@ -9,6 +9,7 @@ answers that cite the exact second. No API key, no PyTorch, no FFmpeg install.
 [![Python](https://img.shields.io/pypi/pyversions/voxprep)](https://pypi.org/project/voxprep/)
 [![CI](https://github.com/LL333111/voxprep/actions/workflows/ci.yml/badge.svg)](https://github.com/LL333111/voxprep/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![voxprep MCP server](https://glama.ai/mcp/servers/LL333111/voxprep/badges/score.svg)](https://glama.ai/mcp/servers/LL333111/voxprep)
 
 [中文](README_ZH.md)
 
