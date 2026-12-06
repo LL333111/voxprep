@@ -179,8 +179,19 @@ async def prepare_media(
 
 @tool
 async def stitch_results(folder: str, output: str, format: str | None = None) -> dict[str, Any]:
-    """Merge per-chunk results (chunk_000.txt/.json/.srt/.vtt) in a prepare_media folder back
-    onto the original timeline and save them, e.g. as .srt or .md."""
+    """Second half of the prepare_media workflow: merge the per-chunk transcripts you saved
+    into one transcript with times on the original recording's timeline. Use it only after
+    prepare_media; to transcribe a file directly, call `transcribe` instead.
+
+    folder: the folder prepare_media wrote (or its manifest.json). Every chunk needs a result
+    file next to it, named chunk_000, chunk_001, … with .json (Whisper-style, with segments),
+    .srt, .vtt or .txt; a missing one is an error that names the chunk. Plain .txt has no
+    times, so that chunk's text is spread over its speech. output: where to write the merged
+    transcript; an existing file is overwritten. format: md, srt, vtt, txt, json or claude;
+    left out, it follows `output`'s extension. Runs offline, sends nothing anywhere and
+    leaves the chunk files alone. Returns the saved path, segment count, duration, language,
+    an LLM token estimate, and `possible_gaps` (stretches of speech with no text).
+    """
     from .chunker import PreparedResult
     from .cli import _results_in, transcript_info
     from .stitch import stitch

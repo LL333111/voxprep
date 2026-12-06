@@ -166,7 +166,7 @@
   },
   {
     "name": "stitch_results",
-    "description": "Merge per-chunk results (chunk_000.txt/.json/.srt/.vtt) in a prepare_media folder back\nonto the original timeline and save them, e.g. as .srt or .md.",
+    "description": "Second half of the prepare_media workflow: merge the per-chunk transcripts you saved\ninto one transcript with times on the original recording's timeline. Use it only after\nprepare_media; to transcribe a file directly, call `transcribe` instead.\n\nfolder: the folder prepare_media wrote (or its manifest.json). Every chunk needs a result\nfile next to it, named chunk_000, chunk_001, … with .json (Whisper-style, with segments),\n.srt, .vtt or .txt; a missing one is an error that names the chunk. Plain .txt has no\ntimes, so that chunk's text is spread over its speech. output: where to write the merged\ntranscript; an existing file is overwritten. format: md, srt, vtt, txt, json or claude;\nleft out, it follows `output`'s extension. Runs offline, sends nothing anywhere and\nleaves the chunk files alone. Returns the saved path, segment count, duration, language,\nan LLM token estimate, and `possible_gaps` (stretches of speech with no text).",
     "inputSchema": {
       "type": "object",
       "properties": {

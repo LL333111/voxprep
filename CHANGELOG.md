@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- MCP: `stitch_results` now says when to use it, what each argument is, which result files it
+  expects and what it returns. No behaviour change.
+
 ## 0.1.1
 
 - MCP: when a tool fails, the model now gets the reason ("no such file", "this doesn't sound

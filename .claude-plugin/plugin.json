@@ -1,6 +1,6 @@
 {
   "name": "voxprep",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Lets Claude hear audio and video: timestamped transcripts and subtitles from any recording, with a free local speech model and no API key needed.",
   "author": { "name": "LL333111" },
   "homepage": "https://github.com/LL333111/voxprep",
